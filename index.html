@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Quality of Quantity at Netflix — EMBA Summary</title>
+<style>
+  :root {
+    --bg: #fff1e5;
+    --ink: #1a1a1a;
+    --muted: #66605c;
+    --rule: #cec6b9;
+    --card: #faf3e6;
+    --accent: #990f3d;
+    --domestic: #0d7680;
+    --intl: #cc0000;
+    --total: #1a1a1a;
+    --ok: #0a875a;
+    --warn: #b65600;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1013;
+      --ink: #f2ecdf;
+      --muted: #a29b8f;
+      --rule: #2a2b2f;
+      --card: #1a1b1f;
+      --accent: #e85a82;
+      --domestic: #5fd4de;
+      --intl: #ff7a7a;
+      --total: #f2ecdf;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 48px 24px 96px; }
+
+  .kicker {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin: 0 0 12px;
+  }
+  h1 {
+    font-size: clamp(32px, 6vw, 48px);
+    line-height: 1.1;
+    margin: 0 0 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .dek {
+    font-size: clamp(18px, 2.4vw, 22px);
+    line-height: 1.45;
+    color: var(--muted);
+    margin: 0 0 28px;
+    font-style: italic;
+  }
+  .meta {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 12px 0;
+    margin: 0 0 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .meta span::before { content: "·"; margin-right: 10px; color: var(--rule); }
+  .meta span:first-child::before { content: ""; margin-right: 0; }
+
+  h2 {
+    font-size: 26px;
+    margin: 56px 0 16px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  h3 {
+    font-size: 18px;
+    margin: 28px 0 8px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  p { margin: 0 0 16px; }
+  strong { color: var(--ink); }
+  em { color: var(--muted); }
+
+  .tldr {
+    background: var(--card);
+    border-left: 4px solid var(--accent);
+    padding: 20px 24px;
+    margin: 0 0 40px;
+    border-radius: 0 6px 6px 0;
+  }
+  .tldr h3 { margin-top: 0; color: var(--accent); }
+  .tldr p:last-child { margin-bottom: 0; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin: 24px 0 32px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    padding: 18px;
+    border-radius: 8px;
+  }
+  .stat .label {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  .stat .value {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin: 0 0 4px;
+    letter-spacing: -0.02em;
+  }
+  .stat .sub {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  .formula {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin: 16px 0 28px;
+    font-family: "Courier New", monospace;
+    font-size: 15px;
+  }
+  .formula .step {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--rule);
+  }
+  .formula .step:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+  .formula .n {
+    background: var(--accent);
+    color: #fff;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .chart {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 24px;
+    margin: 24px 0 32px;
+  }
+  .chart-title {
+    font-weight: 700;
+    font-size: 16px;
+    margin: 0 0 4px;
+  }
+  .chart-sub {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: -apple-system, sans-serif;
+    margin: 0 0 16px;
+  }
+  .legend {
+    display: flex;
+    gap: 18px;
+    font-size: 12px;
+    font-family: -apple-system, sans-serif;
+    color: var(--muted);
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .legend .l-dom::before { background: var(--domestic); }
+  .legend .l-int::before { background: var(--intl); }
+  .legend .l-tot::before { background: var(--total); }
+
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 16px 0 32px;
+  }
+  @media (max-width: 560px) { .compare { grid-template-columns: 1fr; } }
+  .col {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 20px;
+  }
+  .col.us { border-top: 3px solid var(--domestic); }
+  .col.intl { border-top: 3px solid var(--intl); }
+  .col h4 {
+    margin: 0 0 12px;
+    font-family: -apple-system, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .col .ratio {
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .col.us .ratio { color: var(--domestic); }
+  .col.intl .ratio { color: var(--intl); }
+  .col .verdict {
+    font-family: -apple-system, sans-serif;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .col.us .verdict { background: rgba(182, 86, 0, 0.15); color: var(--warn); }
+  .col.intl .verdict { background: rgba(10, 135, 90, 0.15); color: var(--ok); }
+  .col p { font-size: 15px; margin-bottom: 0; }
+
+  .takeaways {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 24px 0 32px;
+  }
+  .takeaways ol {
+    margin: 0;
+    padding-left: 20px;
+  }
+  .takeaways li {
+    margin-bottom: 12px;
+    padding-left: 6px;
+  }
+  .takeaways li strong { display: block; margin-bottom: 2px; }
+
+  footer {
+    margin-top: 72px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+    color: var(--muted);
+    font-family: -apple-system, sans-serif;
+  }
+  footer a { color: var(--accent); }
+
+  /* SVG chart */
+  .ltv-chart { width: 100%; height: auto; font-family: -apple-system, sans-serif; }
+  .ltv-chart .axis { stroke: var(--rule); stroke-width: 1; }
+  .ltv-chart .grid-line { stroke: var(--rule); stroke-dasharray: 2 3; stroke-width: 0.5; }
+  .ltv-chart .label { fill: var(--muted); font-size: 10px; }
+  .ltv-chart .breakeven { stroke: var(--accent); stroke-dasharray: 4 3; stroke-width: 1; }
+  .ltv-chart .breakeven-label { fill: var(--accent); font-size: 10px; font-weight: 600; }
+</style>
+</head>
+<body>
+<article class="wrap">
+
+  <p class="kicker">FT Alphaville · Netflix Inc · EMBA Summary</p>
+  <h1>The quality of quantity at Netflix</h1>
+  <p class="dek">Subscriber growth dominates the headlines. But once you price the net and weigh the fish, the story changes.</p>
+  <p class="meta">
+    <span>Jamie Powell</span>
+    <span>Published Oct 19, 2018</span>
+    <span>~6 min read</span>
+  </p>
+
+  <div class="tldr">
+    <h3>TL;DR</h3>
+    <p>Investors treat net subscriber additions as the scoreboard. The author argues the truer signal is the <strong>lifetime value to customer acquisition cost ratio (LTV:CAC)</strong> — how much a subscriber is worth versus what Netflix paid to sign them up.</p>
+    <p>By Q3 2018, the US ratio has collapsed to roughly <strong>1.0 (break-even)</strong>, while international sits near <strong>1.80</strong>. The growth machine isn't broken — but it's running on international fuel, and the domestic market is starting to look like trench warfare.</p>
+  </div>
+
+  <h2>The premise</h2>
+  <p>Netflix's share price moves on one number: subscriber beats and misses. Q3 2018 delivered 7m adds against 5.3m expected — the stock jumped 8%. Three months earlier, a miss knocked it down 5.2%.</p>
+  <p>That narrow lens ignores a harder question: <em>what is Netflix actually paying to acquire each subscriber, and what are they worth once they're in?</em></p>
+
+  <h2>Why LTV:CAC matters</h2>
+  <p>Subscription businesses look beautiful on paper — low marginal cost per new user, dependable recurring revenue, pricing power if the product is loved. VCs cut through the hype by comparing two things:</p>
+  <div class="grid">
+    <div class="stat">
+      <p class="label">CAC</p>
+      <p class="value">Customer<br>Acquisition Cost</p>
+      <p class="sub">Marketing spend per new paid subscriber</p>
+    </div>
+    <div class="stat">
+      <p class="label">LTV</p>
+      <p class="value">Lifetime<br>Value</p>
+      <p class="sub">How much gross profit a subscriber generates before they churn</p>
+    </div>
+    <div class="stat">
+      <p class="label">LTV ÷ CAC</p>
+      <p class="value">The ratio</p>
+      <p class="sub">&gt; 1 means each customer earns more than they cost</p>
+    </div>
+  </div>
+
+  <h2>Computing CAC</h2>
+  <p>Netflix reports marketing spend by segment. Divide it by net paid additions and you get a CAC per region per quarter.</p>
+  <ul>
+    <li><strong>US:</strong> spiked back to 2016 levels by Q3 2018 — the "under control" trend of 2017 reversed.</li>
+    <li><strong>US marketing spend:</strong> $184m in Q3 2018, <strong>+42% YoY</strong>.</li>
+    <li><strong>US paid subscribers added:</strong> 998k vs. 1.02m a year earlier — <em>paying more to add fewer.</em></li>
+  </ul>
+  <p>Competition is the suspect. Amazon Prime Video is already there; Disney+ and Warner Media are about to arrive. The game in the US may be shifting from acquisition to retention.</p>
+
+  <h2>Computing LTV — in three steps</h2>
+  <div class="formula">
+    <div class="step"><span class="n">1</span><span>Take ARPU (average revenue per paid subscriber, quarterly)</span></div>
+    <div class="step"><span class="n">2</span><span>Multiply by gross margin → <em>profit</em> per subscriber</span></div>
+    <div class="step"><span class="n">3</span><span>Divide by churn rate → implied lifetime value</span></div>
+  </div>
+
+  <h3>Step 1 · ARPU</h3>
+  <div class="grid">
+    <div class="stat">
+      <p class="label">US ARPU</p>
+      <p class="value">$11.30</p>
+      <p class="sub">per month</p>
+    </div>
+    <div class="stat">
+      <p class="label">International ARPU</p>
+      <p class="value">$8.95</p>
+      <p class="sub">per month</p>
+    </div>
+    <div class="stat">
+      <p class="label">Blended (quarterly)</p>
+      <p class="value">$29.98</p>
+      <p class="sub">down from $30.67 — first QoQ drop in ~3 years</p>
+    </div>
+  </div>
+  <p>ARPU fell because growth is increasingly coming from markets with less spending power.</p>
+
+  <h3>Step 2 · Gross profit per subscriber</h3>
+  <p>Profitability per sub is also softening — likely reflecting <strong>ballooning content costs</strong>. The 22 largest US TV networks spent $53bn on content in 2017, up 45% from 2012 (MIDiA Research). Netflix itself had spent $9.3bn on streaming content assets YTD 2018 — <strong>$2bn more</strong> than the same point in 2017.</p>
+  <p><em>Finance-theory aside:</em> when you pay more for an asset, future returns tend to fall.</p>
+
+  <h3>Step 3 · Churn — the missing number</h3>
+  <p>Netflix <strong>has not disclosed churn since 2010</strong>, even batting away SEC requests. The company's line: churn is "a less reliable measure of business performance." Convenient.</p>
+  <p>So the analyst triangulates:</p>
+  <ul>
+    <li>MIDiA Research: ~9.6% quarterly in 2017, ~7% in H1 2018 (≈28% annually)</li>
+    <li>Ampere Analysis: ~5% quarterly (20% annually)</li>
+    <li>Recurly Research: US cable ~7% quarterly; VOD ~11% <em>monthly</em> (a third per quarter)</li>
+  </ul>
+  <p>Powell settles on <strong>~9% per quarter</strong> as conservative middle ground.</p>
+
+  <h2>The punchline: LTV ÷ CAC</h2>
+
+  <div class="chart">
+    <p class="chart-title">Steady as she goes</p>
+    <p class="chart-sub">LTV / CAC ratio by segment · Q1 2016 – Q3 2018</p>
+    <svg class="ltv-chart" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet">
+      <!-- y grid lines -->
+      <line class="grid-line" x1="40" y1="40"  x2="580" y2="40"/>
+      <line class="grid-line" x1="40" y1="100" x2="580" y2="100"/>
+      <line class="grid-line" x1="40" y1="160" x2="580" y2="160"/>
+      <line class="grid-line" x1="40" y1="220" x2="580" y2="220"/>
+      <!-- y labels -->
+      <text class="label" x="32" y="44"  text-anchor="end">4</text>
+      <text class="label" x="32" y="104" text-anchor="end">3</text>
+      <text class="label" x="32" y="164" text-anchor="end">2</text>
+      <text class="label" x="32" y="224" text-anchor="end">1</text>
+      <text class="label" x="32" y="248" text-anchor="end">0</text>
+      <!-- break-even line at y=1 (224) -->
+      <line class="breakeven" x1="40" y1="224" x2="580" y2="224"/>
+      <text class="breakeven-label" x="575" y="218" text-anchor="end">break-even (1.0×)</text>
+      <!-- x axis -->
+      <line class="axis" x1="40" y1="244" x2="580" y2="244"/>
+      <text class="label" x="60"  y="258">2016</text>
+      <text class="label" x="240" y="258">2017</text>
+      <text class="label" x="420" y="258">2018</text>
+      <!-- 11 quarters: Q1'16 Q2'16 Q3'16 Q4'16 Q1'17 Q2'17 Q3'17 Q4'17 Q1'18 Q2'18 Q3'18 -->
+      <!-- x positions: 60,110,160,210,260,310,360,410,460,510,560 -->
+
+      <!-- Domestic line (approximated from chart): 3.3, 0.6, 1.0, 1.3, 2.3, 1.7, 1.7, 2.2, 2.5, 0.8, 1.0 -->
+      <polyline fill="none" stroke="var(--domestic)" stroke-width="2"
+        points="60,46 110,220 160,200 210,182 260,106 310,146 360,146 410,114 460,94 510,202 560,184"/>
+
+      <!-- International line: 0.5, 0.7, 0.9, 1.3, 1.5, 1.0, 1.5, 1.8, 2.3, 1.4, 1.8 -->
+      <polyline fill="none" stroke="var(--intl)" stroke-width="2"
+        points="60,234 110,222 160,214 210,182 260,170 310,204 360,170 410,146 460,106 510,174 560,134"/>
+
+      <!-- Total line: 2.5, 0.7, 1.0, 1.3, 1.8, 1.5, 1.6, 2.0, 2.4, 1.3, 1.7 -->
+      <polyline fill="none" stroke="var(--total)" stroke-width="2.5"
+        points="60,94 110,222 160,200 210,182 260,134 310,158 360,150 410,122 460,102 510,186 560,142"/>
+
+      <!-- Data point dots -->
+      <g fill="var(--domestic)">
+        <circle cx="60" cy="46" r="2.5"/><circle cx="110" cy="220" r="2.5"/><circle cx="160" cy="200" r="2.5"/>
+        <circle cx="210" cy="182" r="2.5"/><circle cx="260" cy="106" r="2.5"/><circle cx="310" cy="146" r="2.5"/>
+        <circle cx="360" cy="146" r="2.5"/><circle cx="410" cy="114" r="2.5"/><circle cx="460" cy="94" r="2.5"/>
+        <circle cx="510" cy="202" r="2.5"/><circle cx="560" cy="184" r="2.5"/>
+      </g>
+      <g fill="var(--intl)">
+        <circle cx="60" cy="234" r="2.5"/><circle cx="110" cy="222" r="2.5"/><circle cx="160" cy="214" r="2.5"/>
+        <circle cx="210" cy="182" r="2.5"/><circle cx="260" cy="170" r="2.5"/><circle cx="310" cy="204" r="2.5"/>
+        <circle cx="360" cy="170" r="2.5"/><circle cx="410" cy="146" r="2.5"/><circle cx="460" cy="106" r="2.5"/>
+        <circle cx="510" cy="174" r="2.5"/><circle cx="560" cy="134" r="2.5"/>
+      </g>
+    </svg>
+    <div class="legend">
+      <span class="l-tot">Total</span>
+      <span class="l-dom">Domestic (US)</span>
+      <span class="l-int">International</span>
+    </div>
+  </div>
+
+  <div class="compare">
+    <div class="col us">
+      <h4>Domestic (US)</h4>
+      <p class="ratio">~1.0×</p>
+      <p class="verdict">At break-even</p>
+      <p>Each customer costs roughly what they're worth (~$184). Either pull marketing back, or raise prices — both hard in a newly crowded field (Disney, Warner, Amazon).</p>
+    </div>
+    <div class="col intl">
+      <h4>International</h4>
+      <p class="ratio">~1.80×</p>
+      <p class="verdict">Healthy</p>
+      <p>Marketing dollars still earning. But Buckingham notes <strong>77% of global streaming growth through 2025</strong> is from harder-to-monetise markets (India prominent).</p>
+    </div>
+  </div>
+
+  <h2>The author's verdict</h2>
+  <p>The fundamentals of the business <em>aren't</em> broken. Netflix can grow abroad for years and the virtuous flywheel — more subs → more content cash → more subs — still turns. The harder question, left open, is one your corporate finance professor will love:</p>
+  <p><strong>How do investors value a business growing like that?</strong></p>
+
+  <h2>Why this matters for the EMBA</h2>
+  <div class="takeaways">
+    <ol>
+      <li>
+        <strong>Headline metrics can mislead.</strong>
+        "Subscriber beat" is a scoreboard, not a P&amp;L. The question to ask of any growth company: <em>what did growth cost, and how durable is it?</em>
+      </li>
+      <li>
+        <strong>Unit economics > top-line growth.</strong>
+        LTV:CAC is the cleanest lens for subscription, SaaS, marketplaces, and most digital platforms. A rule of thumb in VC: <em>LTV:CAC &lt; 1 is destroying value; 3:1 is healthy; &gt; 5:1 may mean you're under-investing in growth.</em>
+      </li>
+      <li>
+        <strong>Disclosure gaps are strategic.</strong>
+        Netflix hiding churn since 2010 is a reminder: management picks its metrics. Your job as a board member or investor is to reconstruct the ones they won't give you.
+      </li>
+      <li>
+        <strong>Competition changes the math.</strong>
+        Rising CAC often signals a structural shift — here, the end of Netflix's monopoly on streaming. Ballooning content spend + rising marketing + flat sub adds = classic commoditisation pressure.
+      </li>
+      <li>
+        <strong>Growth quality is geographic.</strong>
+        A blended number hid two very different stories. Always segment: regions, cohorts, product lines. An "average" is usually a story you haven't opened yet.
+      </li>
+    </ol>
+  </div>
+
+  <h2>Questions to test yourself</h2>
+  <ul>
+    <li>If you were Netflix's CFO in Q4 2018, would you <em>cut</em> US marketing, <em>raise prices</em>, or <em>accept lower ratios</em> as the cost of defending share? Justify using LTV:CAC and competitive dynamics.</li>
+    <li>The analyst assumes 9% quarterly churn. How would the US LTV:CAC ratio change if real churn is 7%? 11%? What does that sensitivity tell you about the reliability of the conclusion?</li>
+    <li>Why might a board still reward subscriber growth even when LTV:CAC approaches 1? (Hint: option value, network effects, terminal value assumptions.)</li>
+    <li>Is gross margin the right profitability layer to use here, or should content amortisation be loaded in? How does that change the picture?</li>
+  </ul>
+
+  <footer>
+    <p>Source: Jamie Powell, "The quality of quantity at Netflix," FT Alphaville, 19 October 2018. Chart values approximated from the article's visuals for summary purposes. © Financial Times 2018.</p>
+    <p>Summary prepared as personal study reference — London Business School EMBA.</p>
+  </footer>
+
+</article>
+</body>
+</html>
